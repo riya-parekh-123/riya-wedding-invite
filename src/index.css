@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  .live-silk-bg {
+  background-color: #F9F2EC;
+  background-image:
+    radial-gradient(rgba(191, 160, 101, 0.14) 1px, transparent 0),
+    linear-gradient(-45deg, #F9F2EC, #F3E4DB, #EBF0EC, #F7EBE4, #F9F2EC);
+  background-size: 28px 28px, 320% 320%;
+  animation: silkShift 18s ease-in-out infinite;
+}
+}
+
+.golden-glow {
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.3) 0%,
+    rgba(249, 242, 236, 0) 70%
+  );
+  animation: haloPulse 6s ease-in-out infinite;
+}
+
+@keyframes silkShift {
+  0%, 100% {
+    background-position: 0 0, 0% 50%;
+  }
+  50% {
+    background-position: 0 0, 100% 50%;
+  }
+}
+
+@keyframes haloPulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes orbDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(45px, 35px, 0) scale(1.12);
+  }
+}
+
+@keyframes orbDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-40px, -30px, 0) scale(1.1);
+  }
+}
+
+@keyframes sparkleFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.55);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 18px), -150px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--petal-opacity, 0.42);
+  }
+  50% {
+    transform: translate3d(var(--petal-drift, 42px), 50vh, 0) rotate(170deg);
+  }
+  90% {
+    opacity: var(--petal-opacity, 0.42);
+  }
+  100% {
+    transform: translate3d(calc(var(--petal-drift, 42px) * -0.45), 112vh, 0) rotate(340deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .golden-glow,
+  .live-bg-anim {
+    animation: none !important;
+  }
+}

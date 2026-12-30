@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { MapPin } from "lucide-react";
+import { MapPin, Volume2, VolumeX } from "lucide-react";
 import EnvelopeIntro from "./components/EnvelopeIntro";
 import ScratchDateCard from "./components/ScratchDateCard";
 import PhotoAlbum from "./components/PhotoAlbum";
@@ -74,6 +74,52 @@ export default function App() {
   const [blessing, setBlessing] = useState("");
   const countdown = useCountdown("2027-01-26T12:30:00+05:30");
 
+  const audioRef = useRef(null);
+const [isMuted, setIsMuted] = useState(false);
+
+// Seal tap hone ke saath hi music start hoga (mobile browsers ke liye user-tap par call zaroori hota hai)
+const handleOpenInvite = () => {
+  setIsOpened(true);
+  const audio = audioRef.current;
+  if (audio) {
+    audio.volume = 0.85; // Soft background volume (0.0 se 1.0 ke beech)
+    audio.play().catch(() => {
+      // Agar phone browser autoplay rok de, toh icon muted state mein rahega
+      setIsMuted(true);
+    });
+  }
+};
+
+// Niche wale clickable icon se Sound ON / OFF
+const toggleSound = () => {
+  const audio = audioRef.current;
+  if (!audio) return;
+
+  if (audio.paused || isMuted) {
+    audio.muted = false;
+    audio.play().catch(() => {});
+    setIsMuted(false);
+  } else {
+    audio.muted = true;
+    setIsMuted(true);
+  }
+};
+
+// Tab/app minimize hone par music automatically pause ho jayega
+useEffect(() => {
+  const handleVisibilityChange = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (document.hidden) {
+      audio.pause();
+    } else if (isOpened && !isMuted) {
+      audio.play().catch(() => {});
+    }
+  };
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+}, [isOpened, isMuted]);
+
   const handleBlessingsSubmit = (e) => {
     e.preventDefault();
     if (!guestName.trim() || !blessing.trim()) return;
@@ -86,11 +132,37 @@ export default function App() {
 
   return (
     <div className="relative isolate min-h-screen overflow-x-clip text-espresso">
+      {/* Hamesha mounted rakhein taaki seal tap par audioRef ready mile */}
+<audio
+  ref={audioRef}
+  src="/audio/wedding-music.mp3"
+  loop
+  preload="auto"
+  playsInline
+/>
+
+{/* Bottom-right floating Sound ON/OFF button (sirf invite open hone ke baad) */}
+{isOpened && (
+  <button
+    type="button"
+    onClick={toggleSound}
+    aria-label={isMuted ? "Turn music on" : "Mute music"}
+    className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-gold/70 bg-[#FAF6F0]/90 text-wine shadow-[0_6px_20px_rgba(94,42,58,0.18)] backdrop-blur-sm transition hover:scale-105 active:scale-95"
+  >
+    {isMuted ? (
+      <VolumeX className="h-5 w-5" />
+    ) : (
+      <Volume2 className="h-5 w-5" />
+    )}
+  </button>
+)}
+      
       {/* Live Ambient Background */}
        <LiveBackground />
       {/* 1. Envelope Wax Seal Intro */}
-      {!isOpened && <EnvelopeIntro onOpen={() => setIsOpened(true)} />}
-
+      {!isOpened && (
+        <EnvelopeIntro onOpen={handleOpenInvite} />
+       )}
       {/* 2. Sticky Pill Navigation */}
       <nav className="sticky top-4 z-40 mx-auto flex w-fit items-center gap-1 rounded-full border border-gold/40 bg-champagne/90 p-1.5 shadow-md backdrop-blur-md">
         {[
